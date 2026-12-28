@@ -336,13 +336,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     private void showHelp() {
         new AlertDialog.Builder(this)
                 .setTitle("玩法说明")
-                .setMessage("· 每行、每列、每个 3x3 宫都须填入 1-9，且不重复。
-"
-                        + "· 深色数字为题目，浅色数字为你填入。
-"
-                        + "· 填错累计 " + Game.MAX_ERRORS + " 次本局失败；可用“提示”(" + Game.MAX_HINTS + " 次)。
-"
-                        + "· 开启“笔记”后点数字可记录候选数。")
+                .setMessage("· 每行、每列、每个 3x3 宫都须填入 1-9，且不重复。"+ "· 深色数字为题目，浅色数字为你填入。"+ "· 填错累计 " + Game.MAX_ERRORS + " 次本局失败；可用“提示”(" + Game.MAX_HINTS + " 次)。"+ "· 开启“笔记”后点数字可记录候选数。")
                 .setPositiveButton("知道了", null)
                 .show();
     }
@@ -393,11 +387,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     @Override public void onWin(long elapsedMillis) {
         long s = elapsedMillis / 1000;
         paused = true;
-        endDialog("🎉 恭喜通关",
-                "难度：困难
-用时：" + String.format("%02d:%02d", s / 60, s % 60)
-                        + "
-错误：" + game.errors() + " 次");
+        endDialog("🎉 恭喜通关","难度：困难用时：" + String.format("%02d:%02d", s / 60, s % 60) + "错误：" + game.errors() + " 次");
     }
 
     // ---------------- 生命周期 ----------------
