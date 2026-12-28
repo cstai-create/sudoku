@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Sudoku" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/header_blue_dark</item>
+        <item name="android:navigationBarColor">#F3E3C2</item>
+        <item name="android:windowBackground">#F6E9CF</item>
+    </style>
+</resources>
