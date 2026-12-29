@@ -74,7 +74,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{t.headerTop, t.headerBottom});
         header.setBackground(hg);
-        root.addView(header, new LinearLayout.LayoutParams(-1, dp(74)));
+        root.addView(header, new LinearLayout.LayoutParams(-1, dp(56)));
 
         TextView back = txt("←", 30, Color.WHITE);
         back.setOnClickListener(v -> {
@@ -89,7 +89,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         bl.leftMargin = dp(6);
         header.addView(back, bl);
 
-        TextView title = txt("经典数独游戏", 30, Color.WHITE);
+        TextView title = txt("经典数独游戏", 15, Color.WHITE);
         title.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
         tl.leftMargin = dp(24);
@@ -122,7 +122,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         cg.setStroke(dp(3), t.cardBorder);
         card.setBackground(cg);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
-        cl.setMargins(pad, pad, pad, pad);
+        cl.setMargins(dp(2), pad, dp(2), pad);
         body.addView(card, cl);
 
         LinearLayout row1 = hRow();
@@ -149,7 +149,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         row2.setPadding(dp(8), dp(2), dp(8), dp(6));
         card.addView(row2, new LinearLayout.LayoutParams(-1, -2));
 
-        diffText = txt("困难", 20, t.cardText);
+        diffText = txt("", 20, t.cardText);
         row2.addView(diffText, new LinearLayout.LayoutParams(0, -2, 1f));
 
         errText = txt("错误：0/" + Game.MAX_ERRORS, 18, t.cardText);
@@ -161,7 +161,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
 
         board = new SudokuView(this);
         board.setTheme(t);
-        int side = getResources().getDisplayMetrics().widthPixels - pad * 2 - dp(24);
+        int side = getResources().getDisplayMetrics().widthPixels -dp(6);
         LinearLayout.LayoutParams bl2 = new LinearLayout.LayoutParams(side, side);
         bl2.gravity = Gravity.CENTER_HORIZONTAL;
         bl2.bottomMargin = dp(10);
@@ -279,7 +279,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     private void newGame(int givens) {
         if (generating) return;
         generating = true;
-        diffText.setText("困难 · 生成中…");
+        diffText.setText("生成中…");
         new Thread(() -> {
             final SudokuGenerator.Result r = SudokuGenerator.generate(givens);
             runOnUiThread(() -> {
@@ -290,7 +290,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
                 board.setGame(game);
                 game.select(4, 4);
                 onChanged();
-                diffText.setText("困难");
+                diffText.setText("");
             });
         }).start();
     }
