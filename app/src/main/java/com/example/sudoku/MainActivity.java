@@ -8,7 +8,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -27,7 +26,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     private Game game;
     private SudokuView board;
 
-    private TextView timerText, diffText, errText, noteLabel, noteSwitch, hintBtn;
+    private TextView timerText, diffText, errText, noteLabel, noteSwitch, hintLabel;
     private TextView[] numKeys = new TextView[10];
     private View pauseMask;
 
@@ -70,7 +69,6 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         root.setBackgroundColor(0xFFF6E9CF);
         int pad = dp(12);
 
-        // 顶部蓝色标题栏
         FrameLayout header = new FrameLayout(this);
         GradientDrawable hg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
@@ -109,7 +107,6 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         gl.rightMargin = dp(8);
         header.addView(settings, gl);
 
-        // 中部滚动容器
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.setFillViewport(true);
         LinearLayout body = new LinearLayout(this);
@@ -117,7 +114,6 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         sv.addView(body, new android.widget.ScrollView.LayoutParams(-1, -2));
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        // 白色圆角卡片
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable cg = new GradientDrawable();
@@ -129,7 +125,6 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         cl.setMargins(pad, pad, pad, pad);
         body.addView(card, cl);
 
-        // 卡片内第一行：暂停 / 计时 / 换肤+设置提示（与截图对应位置留 icon 区）
         LinearLayout row1 = hRow();
         card.addView(row1, new LinearLayout.LayoutParams(-1, -2));
 
@@ -150,7 +145,6 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         dummyRight.setGravity(Gravity.CENTER);
         row1.addView(dummyRight, new LinearLayout.LayoutParams(dp(88), dp(36)));
 
-        // 卡片内第二行：难度 / 错误计数
         LinearLayout row2 = hRow();
         row2.setPadding(dp(8), dp(2), dp(8), dp(6));
         card.addView(row2, new LinearLayout.LayoutParams(-1, -2));
@@ -165,7 +159,6 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         TextView blank = txt("", 16, t.cardText);
         row2.addView(blank, new LinearLayout.LayoutParams(0, -2, 1f));
 
-        // 棋盘
         board = new SudokuView(this);
         board.setTheme(t);
         int side = getResources().getDisplayMetrics().widthPixels - pad * 2 - dp(24);
@@ -174,17 +167,15 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         bl2.bottomMargin = dp(10);
         card.addView(board, bl2);
 
-        // 工具行：擦除 / 撤回 / 笔记开关 / 提示
         LinearLayout tools = hRow();
         tools.setPadding(dp(6), dp(4), dp(6), dp(8));
         card.addView(tools, new LinearLayout.LayoutParams(-1, -2));
 
-        addTool(tools, "⌫", "擦除", v -> game.erase());
-        addTool(tools, "↺", "撤回", v -> game.undo());
+        addTool(tools, "⌫", "擦除", v -> { if (game != null) game.erase(); });
+        addTool(tools, "↺", "撤回", v -> { if (game != null) game.undo(); });
         addToolNote(tools);
-        addTool(tools, "💡", "提示 3", v -> game.hint());
+        addTool(tools, "💡", "提示 " + Game.MAX_HINTS, v -> { if (game != null) game.hint(); });
 
-        // 底部数字键盘（1-9 半透明大键）
         LinearLayout keys = hRow();
         keys.setPadding(dp(4), dp(10), dp(4), dp(18));
         root.addView(keys, new LinearLayout.LayoutParams(-1, -2));
@@ -193,17 +184,16 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
             TextView k = txt(String.valueOf(n), 34, withAlpha(t.textGiven, 0.62f));
             k.setGravity(Gravity.CENTER);
             int num = n;
-            k.setOnClickListener(v -> game.input(num));
+            k.setOnClickListener(v -> { if (game != null) game.input(num); });
             numKeys[n] = k;
             keys.addView(k, new LinearLayout.LayoutParams(0, dp(64), 1f));
         }
 
-        // 暂停遮罩
-        pauseMask = new View(this);
-        pauseMask.setBackgroundColor(0xD8F6E9CF);
+        View maskBg = new View(this);
+        maskBg.setBackgroundColor(0xD8F6E9CF);
         TextView pauseLabel = txt("已暂停 · 点击继续", 24, t.cardText);
         FrameLayout mask = new FrameLayout(this);
-        mask.addView(pauseMask, new FrameLayout.LayoutParams(-1, -1));
+        mask.addView(maskBg, new FrameLayout.LayoutParams(-1, -1));
         mask.addView(pauseLabel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         mask.setVisibility(View.GONE);
         mask.setOnClickListener(v -> togglePause());
@@ -232,7 +222,8 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         return v;
     }
 
-    private void addTool(LinearLayout parent, String icon, String label, View.OnClickListener act) {
+    /** 添加工具按钮，返回其文字标签便于刷新（如提示剩余次数）。 */
+    private TextView addTool(LinearLayout parent, String icon, String label, View.OnClickListener act) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -247,6 +238,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         box.addView(l, new LinearLayout.LayoutParams(-2, -2));
         box.setOnClickListener(act);
         parent.addView(box, new LinearLayout.LayoutParams(0, -2, 1f));
+        return l;
     }
 
     private void addToolNote(LinearLayout parent) {
@@ -289,8 +281,9 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         generating = true;
         diffText.setText("困难 · 生成中…");
         new Thread(() -> {
-            SudokuGenerator.Result r = SudokuGenerator.generate(givens);
+            final SudokuGenerator.Result r = SudokuGenerator.generate(givens);
             runOnUiThread(() -> {
+                if (isFinishing()) return;
                 generating = false;
                 game = new Game(r.puzzle, r.solution);
                 game.setListener(this);
@@ -303,6 +296,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     }
 
     private void updateTimer() {
+        if (timerText == null) return;
         long s = game == null ? 0 : game.elapsed() / 1000;
         timerText.setText(String.format("%02d:%02d", s / 60, s % 60));
     }
@@ -336,12 +330,16 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     private void showHelp() {
         new AlertDialog.Builder(this)
                 .setTitle("玩法说明")
-                .setMessage("· 每行、每列、每个 3x3 宫都须填入 1-9，且不重复。"+ "· 深色数字为题目，浅色数字为你填入。"+ "· 填错累计 " + Game.MAX_ERRORS + " 次本局失败；可用“提示”(" + Game.MAX_HINTS + " 次)。"+ "· 开启“笔记”后点数字可记录候选数。")
+                .setMessage("· 每行、每列、每个 3x3 宫都须填入 1-9，且不重复。\n"
+                        + "· 深色数字为题目，浅色数字为你填入。\n"
+                        + "· 填错累计 " + Game.MAX_ERRORS + " 次本局失败；可用“提示”(" + Game.MAX_HINTS + " 次)。\n"
+                        + "· 开启“笔记”后点数字可记录候选数。")
                 .setPositiveButton("知道了", null)
                 .show();
     }
 
     private void endDialog(String title, String msg) {
+        if (isFinishing()) return;
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(msg)
@@ -358,16 +356,13 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         board.invalidate();
         updateTimer();
         errText.setText("错误：" + game.errors() + "/" + Game.MAX_ERRORS);
-        TextView hintLabel = (TextView) ((ViewGroup) hintBtn.getParent()).getChildAt(1);
-        hintLabel.setText("提示 " + game.hintsLeft());
+        if (hintLabel != null) hintLabel.setText("提示 " + game.hintsLeft());
 
         boolean note = game.isNoteMode();
-        noteLabel.setText(note ? "笔记 " : "笔记 ");
         noteSwitch.setText(note ? "开" : "关");
         GradientDrawable sg = (GradientDrawable) noteSwitch.getBackground();
         sg.setColor(note ? 0xFF3E7C4F : 0xFF9AA0A6);
 
-        // 数字键置灰
         for (int n = 1; n <= 9; n++) {
             boolean full = game.countOf(n) >= 9;
             numKeys[n].setAlpha(full ? 0.18f : 1f);
@@ -387,7 +382,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     @Override public void onWin(long elapsedMillis) {
         long s = elapsedMillis / 1000;
         paused = true;
-        endDialog("🎉 恭喜通关","难度：困难用时：" + String.format("%02d:%02d", s / 60, s % 60) + "错误：" + game.errors() + " 次");
+        endDialog("🎉 恭喜通关","难度：困难\n用时：" + String.format("%02d:%02d", s / 60, s % 60) + "\n错误：" + game.errors() + " 次");
     }
 
     // ---------------- 生命周期 ----------------
@@ -395,7 +390,9 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
     @Override protected void onPause() {
         super.onPause();
         paused = true;
-        pauseMask.setVisibility(View.VISIBLE);
+        if (pauseMask != null && game != null && !game.isFinished()) {
+            pauseMask.setVisibility(View.VISIBLE);
+        }
     }
 
     @Override protected void onResume() {
