@@ -182,7 +182,7 @@ public class MainActivity extends android.app.Activity implements Game.Listener 
         addTool(tools, "⌫", "擦除", v -> game.erase());
         addTool(tools, "↺", "撤回", v -> game.undo());
         addToolNote(tools);
-        hintBtn = addTool(tools, "💡", "提示 3", v -> game.hint());
+        addTool(tools, "💡", "提示 3", v -> game.hint());
 
         // 底部数字键盘（1-9 半透明大键）
         LinearLayout keys = hRow();
