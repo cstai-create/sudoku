@@ -127,14 +127,14 @@ public class SudokuView extends View {
                                 : selected ? theme.selectedText
                                 : game.isGiven(r, c) ? theme.textGiven
                                 : theme.textUser);
-                        txt.setTextSize(TypedValue.COMPLEX_UNIT_PX, cell * 0.62f);
+                        txt.setTextSize(cell * 0.62f);
                         txt.setFakeBoldText(conflict || selected);
                         cv.drawText(String.valueOf(v), cx, cy + txt.getTextSize() * 0.36f, txt);
                     } else {
                         int mask = game.notesAt(r, c);
                         if (mask != 0) {
                             note.setColor(theme.textUser);
-                            note.setTextSize(TypedValue.COMPLEX_UNIT_PX, cell * 0.24f);
+                            note.setTextSize(cell * 0.24f);
                             float sub = cell / 3f;
                             for (int n = 1; n <= 9; n++) {
                                 if ((mask & (1 << (n - 1))) == 0) continue;
